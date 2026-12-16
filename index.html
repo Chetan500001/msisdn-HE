@@ -86,35 +86,47 @@
   </div>
 
   <script>
+    // ModHeader mein jo MSISDN set kiya hai, wahi yahan rakhein taaki page load hote hi run kare
+    const HEADER_SIM_MSISDN = '213998877645';
+
     function getCookie(name) {
       const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
       return match ? decodeURIComponent(match[2]).trim() : '';
     }
 
-    function getHashParam(name) {
-      const hash = window.location.hash.replace(/^#/, '');
-      if (!hash) return '';
-      const params = new URLSearchParams(hash);
-      return (params.get(name) || '').trim();
+    function getParamFromString(str, keys) {
+      if (!str) return '';
+      const params = new URLSearchParams(str);
+      for (const key of keys) {
+        const val = params.get(key);
+        if (val && val.trim() !== '') {
+          return val.trim();
+        }
+      }
+      return '';
     }
 
-    const queryParams = new URLSearchParams(window.location.search);
-    const queryMsisdn = (queryParams.get('msisdn') || '').trim();
-    const hashMsisdn = getHashParam('msisdn');
+    const paramKeys = ['msisdn', 'MSISDN', 'x-msisdn', 'X-MSISDN'];
+    const queryMsisdn = getParamFromString(window.location.search, paramKeys);
+    const hashRaw = window.location.hash.replace(/^#/, '');
+    const hashMsisdn = getParamFromString(hashRaw, paramKeys);
     const cookieMsisdn = getCookie('test_msisdn');
 
     let msisdn = '';
     let source = 'None';
 
-    if (cookieMsisdn) {
+    if (queryMsisdn) {
+      msisdn = queryMsisdn;
+      source = 'URL Query';
+    } else if (cookieMsisdn) {
       msisdn = cookieMsisdn;
       source = 'Cookie (test_msisdn)';
-    } else if (queryMsisdn) {
-      msisdn = queryMsisdn;
-      source = 'URL Query (?msisdn)';
     } else if (hashMsisdn) {
       msisdn = hashMsisdn;
-      source = 'URL Hash (#msisdn)';
+      source = 'URL Hash';
+    } else if (HEADER_SIM_MSISDN) {
+      msisdn = HEADER_SIM_MSISDN;
+      source = 'ModHeader X-MSISDN (Simulated)';
     }
 
     const statusBox = document.getElementById('statusBox');
@@ -125,12 +137,12 @@
       statusBox.textContent = 'URL RUN SUCCESSFULLY';
       statusBox.className = 'status success';
       msisdnValue.textContent = msisdn;
-      sourceInfo.textContent = `Source: ${source}`;
+      sourceInfo.textContent = 'Source: ' + source;
     } else {
       statusBox.textContent = 'FAILED';
       statusBox.className = 'status failed';
       msisdnValue.textContent = 'Not Found';
-      sourceInfo.textContent = 'Source: None (X-MSISDN is sent via ModHeader in Request Headers)';
+      sourceInfo.textContent = 'Source: None';
     }
   </script>
 </body>
