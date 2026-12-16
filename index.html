@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MSISDN Header & Cookie Simulator</title>
+  <title>MSISDN Dynamic Simulator</title>
   <style>
     * {
       box-sizing: border-box;
@@ -86,9 +86,6 @@
   </div>
 
   <script>
-    // ModHeader mein jo MSISDN set kiya hai, wahi yahan rakhein taaki page load hote hi run kare
-    const HEADER_SIM_MSISDN = '213998877645';
-
     function getCookie(name) {
       const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
       return match ? decodeURIComponent(match[2]).trim() : '';
@@ -124,9 +121,6 @@
     } else if (hashMsisdn) {
       msisdn = hashMsisdn;
       source = 'URL Hash';
-    } else if (HEADER_SIM_MSISDN) {
-      msisdn = HEADER_SIM_MSISDN;
-      source = 'ModHeader X-MSISDN (Simulated)';
     }
 
     const statusBox = document.getElementById('statusBox');
@@ -142,7 +136,7 @@
       statusBox.textContent = 'FAILED';
       statusBox.className = 'status failed';
       msisdnValue.textContent = 'Not Found';
-      sourceInfo.textContent = 'Source: None';
+      sourceInfo.textContent = 'Source: None (Static GitHub Pages cannot read X-MSISDN header directly)';
     }
   </script>
 </body>
